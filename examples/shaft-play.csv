@@ -1,0 +1,6 @@
+name,nominal,upper,lower,sens,dist
+housing depth A,57.00,0.10,0.00,1,normal
+bearing 1 width,15.00,0.00,-0.12,-1,normal
+spacer,25.00,0.05,-0.05,-1,normal
+bearing 2 width,15.00,0.00,-0.12,-1,normal
+retaining ring,1.75,0.00,-0.06,-1,normal
