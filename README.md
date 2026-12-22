@@ -49,7 +49,7 @@ A non-linear stack (an arm of length L at angle θ clearing a wall, gap = W − 
 |---|---|
 | [`tolstack/core.py`](tolstack/core.py) | `Dim` (asymmetric deviations, sensitivity, normal / uniform / triangular, Cp, mean shift), `analyse` (worst case, RSS, statistical mean and σ, contributions), normal yield and Cpk, seeded Monte Carlo (linear or any function), numerical sensitivities |
 | [`tolstack/allocate.py`](tolstack/allocate.py) | ISO 286 tolerance unit and IT values, nearest IT grade, allocation by worst case or RSS, proportional or ISO rule, with fixed (bought) parts |
-| [`tolstack/__main__.py`](tolstack/__main__.py) | `python -m tolstack stack.csv --lsl 0.05 --usl 0.60` |
+| [`tolstack/__main__.py`](tolstack/__main__.py) | `python -m tolstack stack.csv --lsl 0.05 --usl 0.60`; the CSV may use semicolons and decimal commas |
 | [`example.py`](example.py) | The worked example above |
 
 ## Verification (tests)
@@ -68,7 +68,7 @@ A non-linear stack (an arm of length L at angle θ clearing a wall, gap = W − 
 pip install -r requirements.txt
 python example.py
 python -m tolstack examples/shaft-play.csv --lsl 0.05 --usl 0.60
-pytest                         # 43 tests, ~2 s
+pytest                         # 45 tests, ~2 s
 python docs/make_figures.py    # regenerate the figure
 ```
 

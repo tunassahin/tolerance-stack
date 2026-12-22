@@ -1,6 +1,7 @@
 """Command line:  python -m tolstack stack.csv [--lsl 0.05] [--usl 0.60] [--n 100000]
 
 The CSV has a header row: name,nominal,upper,lower,sens[,dist,cp,shift]
+Semicolons and decimal commas, as Excel writes them on many European systems, also work.
 """
 
 from __future__ import annotations
@@ -13,13 +14,31 @@ from .core import Dim, analyse, cpk, monte_carlo, normal_yield
 
 
 def read_csv(path: str) -> list[Dim]:
-    with open(path, newline="") as fh:
-        rows = list(csv.DictReader(fh))
+    with open(path, newline="", encoding="utf-8-sig") as fh:        # Excel starts the file with a BOM
+        text = fh.read()
+    semicolon = ";" in text.split("\n", 1)[0]
+    reader = csv.DictReader(text.splitlines(), delimiter=";" if semicolon else ",", skipinitialspace=True)
+    reader.fieldnames = [(f or "").strip().lower() for f in reader.fieldnames or []]
+    missing = [c for c in ("name", "nominal", "upper", "lower") if c not in reader.fieldnames]
+    if missing:
+        raise ValueError(f"{path}: the header row has no column {', '.join(missing)}")
+
+    def number(row, col, default=None):
+        s = (row.get(col) or "").strip()
+        if not s and default is not None:
+            return default
+        try:
+            return float(s.replace(",", ".") if semicolon else s)
+        except ValueError:
+            raise ValueError(f"{path}, line {reader.line_num}: {col} is {s!r}, not a number") from None
+
     dims = []
-    for row in rows:
-        dims.append(Dim(row["name"], float(row["nominal"]), float(row["upper"]), float(row["lower"]),
-                        float(row.get("sens") or 1), (row.get("dist") or "normal").strip(),
-                        float(row.get("cp") or 1), float(row.get("shift") or 0)))
+    for row in reader:
+        if not any((v or "").strip() for v in row.values() if not isinstance(v, list)):
+            continue                                               # ";;;;" rows left by a spreadsheet
+        dims.append(Dim(row["name"].strip(), number(row, "nominal"), number(row, "upper"), number(row, "lower"),
+                        number(row, "sens", 1.0), (row.get("dist") or "").strip().lower() or "normal",
+                        number(row, "cp", 1.0), number(row, "shift", 0.0)))
     return dims
 
 
@@ -31,8 +50,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--n", type=int, default=100_000, help="Monte Carlo assemblies")
     p.add_argument("--seed", type=int, default=1)
     a = p.parse_args(argv)
-    dims = read_csv(a.csv)
-    r = analyse(dims)
+    try:
+        dims = read_csv(a.csv)
+        r = analyse(dims)
+    except (OSError, ValueError) as e:
+        p.error(str(e))
     mc = monte_carlo(dims, a.n, a.seed, a.lsl, a.usl)
     lo, hi = r.stat_limits()
     print(f"nominal      {r.nominal:.4f}")

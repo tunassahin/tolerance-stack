@@ -189,3 +189,25 @@ def test_command_line(capsys):
     assert main([str(csv_path), "--lsl", "0.05", "--usl", "0.6", "--n", "2000"]) == 0
     out = capsys.readouterr().out
     assert "0.2000 .. 0.7000" in out and "retaining ring" in out
+
+
+def test_csv_as_european_excel_writes_it(tmp_path):
+    from tolstack.__main__ import read_csv
+    plain, excel = tmp_path / "a.csv", tmp_path / "b.csv"
+    plain.write_text("name,nominal,upper,lower,sens,dist\nA,57.00,0.10,0.00,1,normal\nB,15,0,-0.12,-1,uniform\n")
+    excel.write_bytes("\ufeffName;Nominal;Upper;Lower;Sens;Dist\r\nA;57,00;0,10;0,00;1;normal\r\nB;15;0;-0,12;-1;uniform\r\n;;;;;\r\n"
+                      .encode("utf-8"))
+    assert read_csv(str(plain)) == read_csv(str(excel))
+
+
+def test_csv_errors_name_the_line_and_the_column(tmp_path):
+    from tolstack.__main__ import main, read_csv
+    f = tmp_path / "c.csv"
+    f.write_text("name,nominal,upper,lower\nA,57,0.1,0\nB,fifteen,0,-0.1\n")
+    with pytest.raises(ValueError, match="line 3: nominal"):
+        read_csv(str(f))
+    f.write_text("name,size\nA,57\n")
+    with pytest.raises(ValueError, match="nominal, upper, lower"):
+        read_csv(str(f))
+    with pytest.raises(SystemExit):
+        main([str(f)])
