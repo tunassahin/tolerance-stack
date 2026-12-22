@@ -13,3 +13,4 @@ jobs:
       - run: pip install -r requirements.txt
       - run: pytest -q
       - run: python example.py
+      - run: python -m tolstack examples/shaft-play.csv --lsl 0.05 --usl 0.60
