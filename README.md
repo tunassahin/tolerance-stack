@@ -1,8 +1,8 @@
-# tolerance-stack — will the parts fit, and how loose can they be?
+# tolerance-stack
 
 ![tests](https://github.com/tunassahin/tolerance-stack/actions/workflows/tests.yml/badge.svg)
 
-A small, tested Python library for **one-dimensional tolerance stack-ups**: worst case, RSS, a statistical method that knows about process capability, mean shifts and non-normal parts, and a seeded **Monte Carlo** that builds the assemblies one by one. It also **allocates** tolerances: given the band the gap must stay in, it shares it out among the parts you can change, either in proportion or by ISO 286 tolerance units so every part lands in the same IT grade.
+Will the parts fit, and how loose can the tolerances be? This library does one-dimensional stack-ups: worst case, RSS, a statistical method with process capability, mean shifts and non-normal parts, and a Monte Carlo that builds the assemblies one by one. It also works backwards. Give it the band the gap must stay in, and it shares that among the parts you can change, either in proportion or by ISO 286 tolerance units so every part gets the same IT grade.
 
 No dependencies. Try it in the browser at [tunasahin.com/projects/tolerance-stack](https://tunasahin.com/projects/tolerance-stack/): the page runs a line-by-line JavaScript port, and the two agree to rounding error on the same random parts.
 
@@ -12,7 +12,7 @@ No dependencies. Try it in the browser at [tunasahin.com/projects/tolerance-stac
 
 ## The worked example
 
-A shaft sits between two bearings. The axial play is the housing bore depth minus two bearing widths, a spacer and a retaining ring, and it must stay between **0.05 and 0.60 mm** (`python example.py`):
+A shaft sits between two bearings. The axial play is the housing bore depth minus two bearing widths, a spacer and a retaining ring, and it must stay between 0.05 and 0.60 mm (`python example.py`):
 
 | Part | Size | Sensitivity |
 |---|---|---|
@@ -28,7 +28,7 @@ A shaft sits between two bearings. The axial play is the housing bore depth minu
 | 3. Spacers sorted from a wider batch (uniform) | 0.200 – 0.700 | 0.315 – 0.585 | 412 / 160 ppm | 1.11 |
 | 4. Housing depth re-centred to 56.875 | 0.075 – 0.575 | 0.211 – 0.439 | 0 / 0 ppm | 2.40 |
 
-**The drawing doesn't fail because the tolerances are too wide, it fails because the band is off-centre.** The worst case reaches 0.70 mm against a 0.60 mm limit, yet moving one nominal by 0.125 mm puts even the worst case inside, without tightening anything. Case 3 shows why the Monte Carlo matters: a uniform part has no tails, so the normal approximation overestimates the rejects by a factor of 2.6.
+The problem with this drawing is that the band is off-centre. The worst case reaches 0.70 mm against a 0.60 mm limit, but moving one nominal by 0.125 mm puts even the worst case inside, without tightening anything. Case 3 shows why the Monte Carlo matters: a uniform part has no tails, so the normal approximation overestimates the rejects by a factor of 2.6.
 
 Then the bearings and the ring are treated as bought parts, and the two machined parts get whatever is left of the band:
 
@@ -39,7 +39,7 @@ Then the bearings and the ring are treated as bought parts, and the two machined
 | RSS | proportional | ±0.184 (IT12) | ±0.184 (IT13) |
 | RSS | ISO units | ±0.212 (IT13) | ±0.150 (IT13) |
 
-Designed for the worst case, the machined parts can only loosen from ±0.05 to about ±0.06. If the shop accepts the statistical risk (normal parts, centred processes), they can be **three to four times looser**. That is the trade the numbers make visible.
+Designed for the worst case, the machined parts can only loosen from ±0.05 to about ±0.06. If the shop accepts the statistical risk (normal parts, centred processes), they can be three to four times looser.
 
 A non-linear stack (an arm of length L at angle θ clearing a wall, gap = W − L cos θ) is handled by numerical sensitivities and by running the Monte Carlo through the function itself: the linearised σ is 121.0 µm, the Monte Carlo gives 121.2 µm, and the 0.5° angle tolerance carries 92 % of the variance.
 
